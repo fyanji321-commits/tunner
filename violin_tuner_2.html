@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>琴音校準 · 小提琴音準練習</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root{
+  --bg:#1b120c;
+  --bg-2:#241811;
+  --panel:#2c1e14;
+  --panel-line:#43301f;
+  --paper:#f2e6cd;
+  --paper-shadow:#c9b78e;
+  --ink:#2c2013;
+  --gold:#c9a24b;
+  --gold-soft:#e3c887;
+  --text:#ece2c9;
+  --muted:#a9987a;
+  --green:#6fae7f;
+  --red:#d1495b;
+  --yellow:#d9a441;
+  --lcd-bg:#c7d8b8;
+  --lcd-bg-2:#b7cba5;
+  --lcd-ink:#22321f;
+  --lcd-dim:#5c6f52;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse at 20% -10%, #3a281a 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 110%, #331f14 0%, transparent 50%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  padding:28px 16px 60px;
+}
+
+.wrap{max-width:920px;margin:0 auto;}
+
+header{text-align:center;margin-bottom:22px;}
+header .eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.28em;
+  color:var(--gold-soft);
+  text-transform:uppercase;
+  opacity:.85;
+}
+header h1{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-size:44px;
+  margin:6px 0 4px;
+  color:var(--paper);
+  letter-spacing:.01em;
+}
+header p{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.panel{
+  background:linear-gradient(180deg,var(--panel),var(--bg-2));
+  border:1px solid var(--panel-line);
+  border-radius:16px;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.03);
+  padding:22px;
+  margin-bottom:20px;
+}
+
+/* ---------- Settings ---------- */
+.settings-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:16px;
+  margin-bottom:18px;
+}
+.field label{
+  display:block;
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+  margin-bottom:7px;
+  font-weight:600;
+}
+select, .num-select{
+  width:100%;
+  background:#1c130d;
+  border:1px solid var(--panel-line);
+  color:var(--text);
+  padding:10px 12px;
+  border-radius:9px;
+  font-size:14.5px;
+  font-family:'Inter',sans-serif;
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position: calc(100% - 18px) center, calc(100% - 13px) center;
+  background-size:5px 5px, 5px 5px;
+  background-repeat:no-repeat;
+  cursor:pointer;
+}
+select:focus{outline:2px solid var(--gold); outline-offset:1px;}
+
+.toggle-row{
+  display:flex; align-items:center; gap:10px;
+  background:#1c130d;
+  border:1px solid var(--panel-line);
+  padding:10px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  user-select:none;
+}
+.toggle-row input{accent-color:var(--gold); width:16px;height:16px; cursor:pointer;}
+.toggle-row span{font-size:13.5px; color:var(--text);}
+
+.actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:4px;}
+button{
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14.5px;
+  padding:13px 26px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  min-height:46px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button:active{transform:scale(.97);}
+.btn-primary{
+  background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+  color:#241708;
+  box-shadow:0 8px 20px -8px rgba(201,162,75,.6);
+}
+.btn-primary:hover{filter:brightness(1.06);}
+.btn-primary:disabled{opacity:.45; cursor:not-allowed; filter:none;}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--panel-line);
+  color:var(--muted);
+}
+.btn-ghost:hover{color:var(--text); border-color:var(--gold);}
+
+.mic-status{
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+  min-height:18px;
+  margin-top:10px;
+}
+.mic-status.err{
+  color:var(--red);
+  background:rgba(209,73,91,.08);
+  border:1px solid rgba(209,73,91,.3);
+  border-radius:10px;
+  padding:10px 14px;
+  text-align:left;
+  max-width:520px;
+  margin:10px auto 0;
+}
+.mic-status.hint{
+  color:var(--muted);
+  background:rgba(201,162,75,.08);
+  border:1px solid rgba(201,162,75,.25);
+  border-radius:10px;
+  padding:9px 14px;
+  text-align:left;
+  max-width:520px;
+  margin:10px auto 0;
+  font-size:12.5px;
+}
+
+/* ---------- Practice area ---------- */
+#practiceArea{display:none;}
+#practiceArea.active{display:block;}
+
+.session-bar{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:14px; flex-wrap:wrap; gap:10px;
+}
+.session-bar .info{font-size:13px; color:var(--muted); font-family:'JetBrains Mono',monospace;}
+.session-bar .info b{color:var(--gold-soft);}
+
+/* LCD tuner readout */
+.lcd{
+  background:
+    linear-gradient(180deg, var(--lcd-bg), var(--lcd-bg-2));
+  border-radius:14px;
+  border:6px solid #171009;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.35), 0 10px 24px -14px rgba(0,0,0,.7);
+  padding:16px 20px 14px;
+  margin-bottom:18px;
+  position:relative;
+}
+.lcd::before{
+  content:"TUNER";
+  position:absolute; top:-9px; left:16px;
+  background:#171009; color:var(--gold-soft);
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; letter-spacing:.25em;
+  padding:2px 8px; border-radius:6px;
+}
+.lcd-top{
+  display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+}
+.lcd-note{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:700;
+  font-size:40px;
+  color:var(--lcd-ink);
+  letter-spacing:.02em;
+  line-height:1;
+}
+.lcd-readouts{
+  display:flex; gap:22px; font-family:'JetBrains Mono',monospace; color:var(--lcd-ink);
+}
+.lcd-readouts .item{text-align:right;}
+.lcd-readouts .item .val{font-size:20px; font-weight:700;}
+.lcd-readouts .item .lbl{font-size:9px; letter-spacing:.15em; color:var(--lcd-dim); text-transform:uppercase;}
+
+.meter{
+  margin-top:14px;
+  height:34px;
+  position:relative;
+  background:rgba(34,50,31,.08);
+  border-radius:6px;
+  border:1px solid rgba(34,50,31,.25);
+  overflow:hidden;
+}
+.meter .zone-center{
+  position:absolute; left:calc(50% - 5%); width:10%; top:0; bottom:0;
+  background:rgba(34,50,31,.16);
+}
+.meter .tick{
+  position:absolute; top:0; bottom:0; width:1px; background:rgba(34,50,31,.35);
+}
+.meter .tick.mid{background:rgba(34,50,31,.55); width:2px;}
+.meter .needle{
+  position:absolute; top:2px; bottom:2px; width:3px;
+  background:var(--lcd-ink);
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:2px;
+  transition:left .06s linear, background .15s ease;
+}
+.meter .needle.ok{background:#2f6b3a;}
+.meter .needle.sharp{background:#8a2f2f;}
+.meter .needle.flat{background:#8a5f2f;}
+.meter-labels{
+  display:flex; justify-content:space-between;
+  font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--lcd-dim);
+  letter-spacing:.1em; margin-top:4px;
+}
+
+/* Staff */
+.staff-wrap{
+  background:var(--paper);
+  border-radius:10px;
+  box-shadow:0 14px 30px -16px rgba(0,0,0,.7), inset 0 0 0 1px var(--paper-shadow);
+  padding:18px 10px 6px;
+  position:relative;
+}
+.staff-wrap::before{
+  content:"";
+  position:absolute; inset:6px;
+  border:1px solid rgba(44,32,19,.15);
+  border-radius:6px;
+  pointer-events:none;
+}
+svg.staff{width:100%; height:auto; display:block;}
+
+.line-complete{
+  text-align:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;
+  font-weight:700;
+  color:var(--green);
+  padding:10px 0 2px;
+  min-height:20px;
+}
+
+.legend{
+  display:flex; justify-content:center; gap:22px; flex-wrap:wrap;
+  margin-top:14px; font-size:12px; color:var(--muted);
+}
+.legend .dot{display:inline-block; width:9px;height:9px;border-radius:50%; margin-right:6px; vertical-align:middle;}
+
+footer{text-align:center; font-size:11.5px; color:var(--muted); margin-top:26px; opacity:.7;}
+
+@keyframes pulseRed{
+  0%,100%{opacity:1;}
+  50%{opacity:.25;}
+}
+
+/* ---------- Mobile adaptation ---------- */
+@media (max-width:600px){
+  body{padding:18px 12px 48px;}
+  header h1{font-size:32px;}
+  header p{font-size:13px;}
+  .panel{padding:16px;border-radius:14px;}
+  .settings-grid{grid-template-columns:1fr; gap:12px;}
+  .actions{flex-direction:column;}
+  .actions button{width:100%;}
+  .session-bar{flex-direction:column; align-items:stretch; gap:8px;}
+  .session-bar .info{text-align:center;}
+  #stopBtn{width:100%;}
+  .lcd{padding:14px 14px 12px;}
+  .lcd-top{flex-direction:column; align-items:flex-start; gap:10px;}
+  .lcd-note{font-size:32px;}
+  .lcd-readouts{width:100%; justify-content:space-between; gap:8px;}
+  .lcd-readouts .item{text-align:left;}
+  .lcd-readouts .item .val{font-size:16px;}
+  .lcd-readouts .item .lbl{font-size:8px;}
+  .meter{height:30px;}
+  .staff-wrap{padding:14px 6px 4px; overflow-x:auto;}
+  svg.staff{min-width:640px;}
+  .legend{gap:14px; font-size:11px;}
+  .mic-status.err{max-width:100%;}
+}
+
+@media (hover:none) and (pointer:coarse){
+  .toggle-row, select, button{min-height:44px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Intonation Practice Room</div>
+    <h1>琴音校準</h1>
+    <p>小提琴音準訓練 — 麥克風即時偵測音高</p>
+  </header>
+
+  <!-- Settings -->
+  <div class="panel" id="settingsPanel">
+    <div class="settings-grid">
+      <div class="field">
+        <label for="upperNote">音域上限</label>
+        <select id="upperNote">
+          <option value="A5">A5</option>
+          <option value="B5">B5</option>
+          <option value="C6" selected>C6</option>
+          <option value="D6">D6</option>
+          <option value="E6">E6</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="numNotes">每行音符數量</label>
+        <select id="numNotes">
+          <option value="4">4</option>
+          <option value="6" selected>6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="keySig">調號（小提琴常用調）</label>
+        <select id="keySig">
+          <option value="C">C 大調（無升降記號）</option>
+          <option value="G" selected>G 大調（1 個♯）</option>
+          <option value="D">D 大調（2 個♯）</option>
+          <option value="A">A 大調（3 個♯）</option>
+          <option value="E">E 大調（4 個♯）</option>
+          <option value="F">F 大調（1 個♭）</option>
+          <option value="Bb">B♭ 大調（2 個♭）</option>
+          <option value="Eb">E♭ 大調（3 個♭）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="refPitch">基準音（A4）</label>
+        <select id="refPitch">
+          <option value="415">415 Hz（巴洛克）</option>
+          <option value="432">432 Hz</option>
+          <option value="440" selected>440 Hz（標準）</option>
+          <option value="442">442 Hz</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>音符升降記號</label>
+        <label class="toggle-row">
+          <input type="checkbox" id="allowAccidentals" checked>
+          <span>允許音符自帶臨時升降記號</span>
+        </label>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="startBtn">開始練習</button>
+    </div>
+    <div class="mic-status" id="micStatus"></div>
+  </div>
+
+  <!-- Practice -->
+  <div id="practiceArea">
+    <div class="session-bar">
+      <div class="info">調號：<b id="infoKey">—</b> ・ 基準音：<b id="infoRef">—</b> Hz ・ 第 <b id="infoRound">1</b> 行</div>
+      <button class="btn-ghost" id="stopBtn">停止 / 重新設定</button>
+    </div>
+
+    <div class="lcd">
+      <div class="lcd-top">
+        <div class="lcd-note" id="lcdNote">—</div>
+        <div class="lcd-readouts">
+          <div class="item"><div class="val" id="lcdTargetHz">— Hz</div><div class="lbl">目標音高</div></div>
+          <div class="item"><div class="val" id="lcdDetectedHz">— Hz</div><div class="lbl">偵測音高</div></div>
+          <div class="item"><div class="val" id="lcdCents">— ¢</div><div class="lbl">偏移</div></div>
+        </div>
+      </div>
+      <div class="meter" id="meter">
+        <div class="zone-center"></div>
+        <div class="tick mid" style="left:50%"></div>
+        <div class="tick" style="left:10%"></div>
+        <div class="tick" style="left:30%"></div>
+        <div class="tick" style="left:70%"></div>
+        <div class="tick" style="left:90%"></div>
+        <div class="needle" id="needle"></div>
+      </div>
+      <div class="meter-labels"><span>−50¢</span><span>−25¢</span><span>準</span><span>+25¢</span><span>+50¢</span></div>
+    </div>
+
+    <div class="staff-wrap">
+      <svg class="staff" id="staffSvg" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="line-complete" id="lineComplete"></div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--gold)"></span>目前音符</span>
+      <span><span class="dot" style="background:var(--green)"></span>已完成</span>
+      <span><span class="dot" style="background:var(--red)"></span>音準錯誤</span>
+      <span><span class="dot" style="background:var(--ink)"></span>待練習</span>
+    </div>
+  </div>
+
+  <footer>拉奏時保持穩定長音，音準落在 ±10 音分內即算正確。</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= Music theory helpers ================= */
+const LETTER_IDX = {C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+const SEMITONE   = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const LETTERS = ['C','D','E','F','G','A','B'];
+
+function diatonicIndex(letter, octave){ return octave*7 + LETTER_IDX[letter]; }
+function midiOf(letter, octave, acc){ return (octave+1)*12 + SEMITONE[letter] + acc; }
+function freqOf(midi, refPitch){ return refPitch * Math.pow(2,(midi-69)/12); }
+
+const KEYSIG = {
+  C:{},
+  G:{F:1},
+  D:{F:1,C:1},
+  A:{F:1,C:1,G:1},
+  E:{F:1,C:1,G:1,D:1},
+  F:{B:-1},
+  Bb:{B:-1,E:-1},
+  Eb:{B:-1,E:-1,A:-1}
+};
+const SHARP_GLYPHS = [{l:'F',o:5},{l:'C',o:5},{l:'G',o:5},{l:'D',o:5},{l:'A',o:4},{l:'E',o:5},{l:'B',o:4}];
+const FLAT_GLYPHS  = [{l:'B',o:4},{l:'E',o:5},{l:'A',o:4},{l:'D',o:5},{l:'G',o:4},{l:'C',o:5},{l:'F',o:4}];
+
+function accidentalSymbol(acc){ return acc===1?'\u266F':acc===-1?'\u266D':'\u266E'; }
+
+function buildRange(upperName){
+  const upLetter = upperName[0];
+  const upOctave = parseInt(upperName.slice(1),10);
+  const lowD = diatonicIndex('G',3);
+  const upD  = diatonicIndex(upLetter, upOctave);
+  const out = [];
+  for(let oct=3; oct<=upOctave; oct++){
+    for(const l of LETTERS){
+      const d = diatonicIndex(l,oct);
+      if(d>=lowD && d<=upD) out.push({letter:l, octave:oct});
+    }
+  }
+  return out;
+}
+
+/* ================= App state ================= */
+const App = {
+  cfg:{ upperNote:'C6', numNotes:6, key:'G', refPitch:440, allowAcc:true },
+  notes:[], idx:0, round:1,
+  goodFrames:0, badFrames:0,
+  audioCtx:null, analyser:null, stream:null, buf:null, rafId:null,
+  listening:false
+};
+
+const IN_TUNE_CENTS = 10;
+const WRONG_CENTS = 45;
+const GOOD_FRAMES_NEEDED = 14;
+const BAD_FRAMES_NEEDED = 20;
+
+/* ================= Note generation ================= */
+function generateLine(){
+  const pool = buildRange(App.cfg.upperNote);
+  const keySig = KEYSIG[App.cfg.key];
+  const notes = [];
+  for(let i=0;i<App.cfg.numNotes;i++){
+    const pick = pool[Math.floor(Math.random()*pool.length)];
+    const baseAcc = keySig[pick.letter] || 0;
+    let acc = baseAcc;
+    let showAcc = false;
+    if(App.cfg.allowAcc && Math.random() < 0.32){
+      const options = [-1,0,1].filter(a=>a!==baseAcc);
+      acc = options[Math.floor(Math.random()*options.length)];
+      showAcc = true;
+    }
+    const midi = midiOf(pick.letter, pick.octave, acc);
+    const freq = freqOf(midi, App.cfg.refPitch);
+    notes.push({
+      letter:pick.letter, octave:pick.octave, acc, showAcc,
+      diatonic:diatonicIndex(pick.letter,pick.octave),
+      midi, freq, state:'pending'
+    });
+  }
+  return notes;
+}
+
+function noteLabel(n){
+  return n.letter + (n.acc?accidentalSymbol(n.acc):'') + n.octave;
+}
+
+/* ================= Staff rendering ================= */
+const STAFF_BASE_Y = 175; // screen y of bottom line (E4)
+const STEP = 10;          // px per diatonic step
+const E4_D = diatonicIndex('E',4);
+
+function screenY(diatonic){ return STAFF_BASE_Y - (diatonic - E4_D) * STEP; }
+
+function ledgerYs(y){
+  const top = STAFF_BASE_Y - 80, bottom = STAFF_BASE_Y;
+  const ys = [];
+  if(y < top - 0.01){
+    for(let ly = top-20; ly >= y-0.01; ly -= 20) ys.push(ly);
+  } else if(y > bottom + 0.01){
+    for(let ly = bottom+20; ly <= y+0.01; ly += 20) ys.push(ly);
+  }
+  return ys;
+}
+
+function renderStaff(){
+  const svg = document.getElementById('staffSvg');
+  const parts = [];
+
+  // staff lines
+  for(let i=0;i<5;i++){
+    const y = STAFF_BASE_Y - i*20;
+    parts.push(`<line x1="20" y1="${y}" x2="880" y2="${y}" stroke="var(--ink)" stroke-width="1.4" opacity="0.75"/>`);
+  }
+
+  // treble clef
+  parts.push(`<text x="24" y="${STAFF_BASE_Y+8}" font-size="92" font-family='Georgia, serif' fill="var(--ink)">&#119070;</text>`);
+
+  // key signature glyphs
+  const keySig = KEYSIG[App.cfg.key];
+  const sharpLetters = Object.keys(keySig).filter(k=>keySig[k]===1);
+  const flatLetters  = Object.keys(keySig).filter(k=>keySig[k]===-1);
+  let gx = 108;
+  const glyphSet = sharpLetters.length ? SHARP_GLYPHS.filter(g=>sharpLetters.includes(g.l))
+                                        : FLAT_GLYPHS.filter(g=>flatLetters.includes(g.l));
+  // preserve canonical order length
+  const count = sharpLetters.length || flatLetters.length;
+  const glyphs = (sharpLetters.length ? SHARP_GLYPHS : FLAT_GLYPHS).slice(0, count);
+  const symbol = sharpLetters.length ? '\u266F' : '\u266D';
+  glyphs.forEach(g=>{
+    const y = screenY(diatonicIndex(g.l,g.o));
+    parts.push(`<text x="${gx}" y="${y+6}" font-size="26" font-family="Georgia, serif" fill="var(--ink)">${symbol}</text>`);
+    gx += 15;
+  });
+
+  const notesStartX = gx + 26;
+  const rightPad = 40;
+  const avail = 900 - notesStartX - rightPad;
+  const spacing = avail / App.notes.length;
+
+  App.notes.forEach((n,i)=>{
+    const cx = notesStartX + spacing*(i+0.5);
+    const cy = screenY(n.diatonic);
+    const ledger = ledgerYs(cy);
+    let g = `<g id="note-${i}" class="note ${n.state}">`;
+    ledger.forEach(ly=>{
+      g += `<line x1="${cx-12}" y1="${ly}" x2="${cx+12}" y2="${ly}" stroke="var(--ink)" stroke-width="1.3" opacity="0.75"/>`;
+    });
+    // stem
+    const stemDown = n.diatonic >= diatonicIndex('B',4);
+    if(stemDown){
+      g += `<line x1="${cx-6.5}" y1="${cy}" x2="${cx-6.5}" y2="${cy+34}" stroke="var(--ink)" stroke-width="1.6" class="stem"/>`;
+    } else {
+      g += `<line x1="${cx+6.5}" y1="${cy}" x2="${cx+6.5}" y2="${cy-34}" stroke="var(--ink)" stroke-width="1.6" class="stem"/>`;
+    }
+    // accidental
+    if(n.showAcc){
+      g += `<text x="${cx-24}" y="${cy+6}" font-size="20" font-family="Georgia, serif" class="acc-glyph" fill="var(--ink)">${accidentalSymbol(n.acc)}</text>`;
+    }
+    // notehead
+    const fill = n.state==='current' ? 'var(--gold)' : n.state==='done' ? 'var(--green)' : n.state==='wrong' ? 'var(--red)' : 'var(--ink)';
+    g += `<ellipse class="note-head" cx="${cx}" cy="${cy}" rx="7" ry="5.2" fill="${fill}" transform="rotate(-18 ${cx} ${cy})"/>`;
+    // index label
+    g += `<text x="${cx}" y="${STAFF_BASE_Y+46}" font-size="11" font-family="'JetBrains Mono',monospace" text-anchor="middle" fill="var(--paper-shadow)">${i+1}</text>`;
+    g += `</g>`;
+    parts.push(g);
+  });
+
+  svg.innerHTML = parts.join('');
+}
+
+function refreshNoteStates(){
+  App.notes.forEach((n,i)=>{
+    if(i < App.idx) n.state = 'done';
+    else if(i === App.idx) n.state = 'current';
+    else n.state = 'pending';
+  });
+}
+
+function flashWrong(i){
+  App.notes[i].state = 'wrong';
+  const el = document.getElementById('note-'+i);
+  if(el){
+    el.classList.add('wrong');
+    const head = el.querySelector('.note-head');
+    if(head) head.style.animation = 'pulseRed .35s ease-in-out 2';
+    setTimeout(()=>{
+      if(head) head.style.animation = '';
+      if(App.idx===i) App.notes[i].state='current';
+      refreshNoteStates();
+      renderStaff();
+    }, 700);
+  }
+}
+
+function updateLCD(target){
+  document.getElementById('lcdNote').textContent = noteLabel(target);
+  document.getElementById('lcdTargetHz').textContent = target.freq.toFixed(1)+' Hz';
+}
+
+function updateLiveReadout(freq, cents){
+  document.getElementById('lcdDetectedHz').textContent = (freq>0? freq.toFixed(1) : '—') + ' Hz';
+  document.getElementById('lcdCents').textContent = (freq>0 ? (cents>0?'+':'')+Math.round(cents) : '—') + ' ¢';
+
+  const needle = document.getElementById('needle');
+  if(freq<=0){
+    needle.style.left='50%';
+    needle.className='needle';
+    return;
+  }
+  const clamped = Math.max(-50, Math.min(50, cents));
+  const pct = 50 + (clamped/50)*50;
+  needle.style.left = pct + '%';
+  needle.className = 'needle ' + (Math.abs(cents)<=IN_TUNE_CENTS ? 'ok' : (cents>0?'sharp':'flat'));
+}
+
+/* ================= Line progression ================= */
+function newLine(){
+  App.notes = generateLine();
+  App.idx = 0;
+  App.goodFrames = 0; App.badFrames = 0;
+  refreshNoteStates();
+  renderStaff();
+  updateLCD(App.notes[0]);
+  document.getElementById('lineComplete').textContent = '';
+  document.getElementById('infoRound').textContent = App.round;
+}
+
+function advanceNote(){
+  App.notes[App.idx].state = 'done';
+  const el = document.getElementById('note-'+App.idx);
+  if(el){ const head = el.querySelector('.note-head'); if(head) head.setAttribute('fill','var(--green)'); }
+  App.idx++;
+  App.goodFrames = 0; App.badFrames = 0;
+
+  if(App.idx >= App.notes.length){
+    document.getElementById('lineComplete').textContent = '這行完成了！太棒了 🎻';
+    refreshNoteStates();
+    renderStaff();
+    setTimeout(()=>{
+      App.round++;
+      newLine();
+    }, 1500);
+  } else {
+    refreshNoteStates();
+    renderStaff();
+    updateLCD(App.notes[App.idx]);
+  }
+}
+
+/* ================= Pitch detection (autocorrelation, ACF2+) ================= */
+function autoCorrelate(buffer, sampleRate){
+  const SIZE = buffer.length;
+  let rms = 0;
+  for(let i=0;i<SIZE;i++){ const v = buffer[i]; rms += v*v; }
+  rms = Math.sqrt(rms/SIZE);
+  if(rms < 0.008) return -1;
+
+  let r1 = 0, r2 = SIZE-1;
+  const thres = 0.2;
+  for(let i=0;i<SIZE/2;i++){ if(Math.abs(buffer[i])<thres){ r1=i; break; } }
+  for(let i=1;i<SIZE/2;i++){ if(Math.abs(buffer[SIZE-i])<thres){ r2=SIZE-i; break; } }
+
+  const trimmed = buffer.slice(r1, r2);
+  const N = trimmed.length;
+  if(N < 8) return -1;
+
+  const c = new Array(N).fill(0);
+  for(let i=0;i<N;i++){
+    for(let j=0;j<N-i;j++){ c[i] += trimmed[j]*trimmed[j+i]; }
+  }
+  let d = 0;
+  while(d < N-1 && c[d] > c[d+1]) d++;
+
+  let maxVal = -1, maxPos = -1;
+  for(let i=d;i<N;i++){
+    if(c[i] > maxVal){ maxVal = c[i]; maxPos = i; }
+  }
+  if(maxPos <= 0) return -1;
+
+  let T0 = maxPos;
+  const x1 = c[T0-1] || 0, x2 = c[T0] || 0, x3 = c[T0+1] || 0;
+  const a = (x1 + x3 - 2*x2) / 2;
+  const b = (x3 - x1) / 2;
+  if(a) T0 = T0 - b/(2*a);
+  if(T0 <= 0) return -1;
+
+  const freq = sampleRate / T0;
+  if(freq < 140 || freq > 1700) return -1;
+  return freq;
+}
+
+function loop(){
+  if(!App.listening) return;
+  if(App.audioCtx && App.audioCtx.state === 'suspended'){
+    App.audioCtx.resume().catch(()=>{});
+  }
+  App.analyser.getFloatTimeDomainData(App.buf);
+  const freq = autoCorrelate(App.buf, App.audioCtx.sampleRate);
+  const target = App.notes[App.idx];
+
+  if(freq > 0 && target){
+    const cents = 1200 * Math.log2(freq / target.freq);
+    updateLiveReadout(freq, cents);
+
+    if(Math.abs(cents) <= IN_TUNE_CENTS){
+      App.goodFrames++; App.badFrames = 0;
+      if(App.goodFrames >= GOOD_FRAMES_NEEDED){
+        advanceNote();
+      }
+    } else if(Math.abs(cents) >= WRONG_CENTS){
+      App.badFrames++; App.goodFrames = 0;
+      if(App.badFrames === BAD_FRAMES_NEEDED){
+        flashWrong(App.idx);
+      }
+    } else {
+      App.goodFrames = 0; App.badFrames = 0;
+    }
+  } else {
+    updateLiveReadout(-1, 0);
+  }
+
+  App.rafId = requestAnimationFrame(loop);
+}
+
+/* ================= Mic control ================= */
+function showMicHelp(mainMsg, extraLines){
+  const statusEl = document.getElementById('micStatus');
+  statusEl.classList.remove('hint');
+  statusEl.classList.add('err');
+  statusEl.innerHTML = '';
+  const main = document.createElement('div');
+  main.textContent = mainMsg;
+  statusEl.appendChild(main);
+  (extraLines||[]).forEach(t=>{
+    const p = document.createElement('div');
+    p.style.marginTop = '4px';
+    p.style.fontSize = '12px';
+    p.style.color = 'var(--muted)';
+    p.textContent = t;
+    statusEl.appendChild(p);
+  });
+}
+
+function inIframe(){
+  try{ return window.self !== window.top; }catch(e){ return true; }
+}
+
+function detectPlatform(){
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const isMobile = isIOS || isAndroid || /Mobi/i.test(ua);
+  // All iOS browsers (Chrome/Firefox/Edge included) run on WebKit under the
+  // hood, but each has its own iOS-level permission toggle, so detect the
+  // wrapper browser separately from the underlying engine.
+  const isIOSChrome  = isIOS && /CriOS/.test(ua);
+  const isIOSFirefox = isIOS && /FxiOS/.test(ua);
+  const isIOSEdge    = isIOS && /EdgiOS/.test(ua);
+  const isIOSSafari  = isIOS && !isIOSChrome && !isIOSFirefox && !isIOSEdge;
+  return {isIOS, isAndroid, isMobile, isIOSChrome, isIOSFirefox, isIOSEdge, isIOSSafari};
+}
+
+async function requestMicStream(){
+  // Preferred constraints (raw signal for pitch detection); fall back to
+  // plain {audio:true} if the device/browser rejects them (common on some
+  // mobile browsers -> OverconstrainedError / TypeError).
+  const preferred = {
+    audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+  };
+  try{
+    return await navigator.mediaDevices.getUserMedia(preferred);
+  }catch(err){
+    if(err && (err.name === 'OverconstrainedError' || err.name === 'TypeError' || err.name === 'ConstraintNotSatisfiedError' || err.name === 'NotSupportedError')){
+      return await navigator.mediaDevices.getUserMedia({ audio:true });
+    }
+    throw err;
+  }
+}
+
+async function startMic(){
+  const statusEl = document.getElementById('micStatus');
+  statusEl.classList.remove('err');
+  statusEl.classList.remove('hint');
+  statusEl.textContent = '';
+  const platform = detectPlatform();
+
+  // 1) Secure-context check (getUserMedia requires https or localhost)
+  if(!window.isSecureContext){
+    showMicHelp('此頁面不是安全連線（HTTPS），瀏覽器會封鎖麥克風存取。', [
+      '請將這個 HTML 檔案下載後，用瀏覽器直接開啟（file:// 也可），或部署到 HTTPS 網站上再使用。'
+    ]);
+    return false;
+  }
+
+  // 2) API existence check (常見於預覽用的沙盒 iframe，會被 Permissions-Policy 擋掉)
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    if(inIframe()){
+      showMicHelp('目前的預覽視窗（iframe）不允許存取麥克風。', [
+        '請點選這個檔案右上角的「下載」，把 violin_tuner.html 存到手機或電腦後，直接用瀏覽器開啟該檔案（不要在聊天室的預覽畫面中使用），即可正常取用麥克風。'
+      ]);
+    } else {
+      showMicHelp('此瀏覽器不支援麥克風存取功能（getUserMedia）。', [
+        platform.isIOS ? '請改用最新版 Safari 開啟此頁面（iOS 上其他瀏覽器底層也是 Safari 引擎，請確認已更新至最新版本）。'
+                        : '請改用最新版的 Chrome、Edge 或 Firefox 開啟此頁面。'
+      ]);
+    }
+    return false;
+  }
+
+  try{
+    statusEl.textContent = '正在請求麥克風權限，請在彈出視窗中點選「允許」...';
+    // Create + resume the AudioContext as early as possible, still inside
+    // the click handler's call stack, so iOS WebKit (Safari, and iOS
+    // Chrome/Firefox/Edge which also run on WebKit) reliably treats audio
+    // playback as user-initiated rather than getting stuck "suspended"
+    // after the getUserMedia prompt returns.
+    App.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(App.audioCtx.state === 'suspended'){
+      try{ await App.audioCtx.resume(); }catch(e){ /* resumed later on visibilitychange/focus */ }
+    }
+    App.stream = await requestMicStream();
+    if(App.audioCtx.state === 'suspended'){
+      try{ await App.audioCtx.resume(); }catch(e){}
+    }
+    const source = App.audioCtx.createMediaStreamSource(App.stream);
+    App.analyser = App.audioCtx.createAnalyser();
+    App.analyser.fftSize = 2048;
+    source.connect(App.analyser);
+    App.buf = new Float32Array(App.analyser.fftSize);
+    statusEl.textContent = '';
+    return true;
+  }catch(err){
+    if(App.audioCtx){ try{ App.audioCtx.close(); }catch(e){} App.audioCtx = null; }
+    const name = err && err.name;
+    if(name === 'NotAllowedError' || name === 'PermissionDeniedError'){
+      let lines;
+      if(platform.isIOSChrome){
+        lines = [
+          '請至 iPhone/iPad「設定」App → Chrome → 麥克風，開啟允許。',
+          '接著回到 Chrome，點網址列左側的「AA」或鎖頭圖示 → 網站設定 → 麥克風 → 允許，再重新整理頁面。'
+        ];
+      } else if(platform.isIOSFirefox){
+        lines = [
+          '請至 iPhone/iPad「設定」App → Firefox → 麥克風，開啟允許，再回到頁面重新整理。'
+        ];
+      } else if(platform.isIOSEdge){
+        lines = [
+          '請至 iPhone/iPad「設定」App → Edge → 麥克風，開啟允許，再回到頁面重新整理。'
+        ];
+      } else if(platform.isIOSSafari){
+        lines = [
+          '請至 iPhone/iPad「設定」App → Safari → 麥克風，將此網站設為允許，再回到頁面重新整理。',
+          'iOS 只會詢問一次，若當時誤點了「不允許」，之後必須手動到設定中開啟，不會再自動彈出詢問視窗。'
+        ];
+      } else if(platform.isAndroid){
+        lines = [
+          '請點擊網址列左側的鎖頭或「i」圖示 → 權限（或網站設定）→ 麥克風，選擇「允許」，然後重新整理頁面。'
+        ];
+      } else {
+        lines = [
+          '請點擊網址列左側的鎖頭／權限圖示，將「麥克風」設為允許，然後重新整理頁面再試一次。'
+        ];
+      }
+      lines.push('若是在聊天室預覽視窗中使用，請改為下載檔案後直接用瀏覽器開啟。');
+      showMicHelp('麥克風權限被拒絕。', lines);
+    } else if(name === 'NotFoundError' || name === 'DevicesNotFoundError'){
+      showMicHelp('找不到可用的麥克風裝置。', [
+        '請確認已連接麥克風，並在系統設定中允許瀏覽器使用麥克風。'
+      ]);
+    } else if(name === 'NotReadableError' || name === 'TrackStartError'){
+      showMicHelp('麥克風目前被其他程式占用，或裝置發生錯誤。', [
+        platform.isMobile ? '請關閉其他正在使用麥克風的 App（如視訊通話、語音助理）後再試一次。'
+                           : '請關閉其他正在使用麥克風的應用程式（如視訊會議軟體）後再試一次。'
+      ]);
+    } else if(name === 'SecurityError'){
+      showMicHelp('瀏覽器基於安全性原因封鎖了麥克風存取。', [
+        platform.isIOSChrome || platform.isIOSFirefox || platform.isIOSEdge
+          ? '這是 iOS 上第三方瀏覽器常見的限制。請改用 Safari 開啟本頁面試試，或下載檔案後用瀏覽器直接開啟。'
+          : '請改用 HTTPS 開啟本頁面，或下載檔案後用瀏覽器直接開啟。'
+      ]);
+    } else {
+      showMicHelp('無法取得麥克風權限：' + (err && err.message ? err.message : '未知錯誤'), [
+        '請確認瀏覽器與系統的麥克風權限設定，或下載此檔案後用瀏覽器直接開啟再試一次。'
+      ]);
+    }
+    return false;
+  }
+}
+
+function stopMic(){
+  App.listening = false;
+  if(App.rafId) cancelAnimationFrame(App.rafId);
+  if(App.stream) App.stream.getTracks().forEach(t=>t.stop());
+  if(App.audioCtx) App.audioCtx.close();
+  App.audioCtx = null; App.stream = null; App.analyser = null;
+}
+
+// Mobile browsers (esp. iOS Safari) suspend the AudioContext when the tab
+// is backgrounded or the screen locks; resume it automatically once the
+// page becomes visible/active again so detection keeps working.
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && App.audioCtx && App.audioCtx.state === 'suspended'){
+    App.audioCtx.resume().catch(()=>{});
+  }
+});
+window.addEventListener('focus', ()=>{
+  if(App.audioCtx && App.audioCtx.state === 'suspended'){
+    App.audioCtx.resume().catch(()=>{});
+  }
+});
+
+/* ================= Setup + events ================= */
+function readConfig(){
+  App.cfg.upperNote = document.getElementById('upperNote').value;
+  App.cfg.numNotes = parseInt(document.getElementById('numNotes').value,10);
+  App.cfg.key = document.getElementById('keySig').value;
+  App.cfg.refPitch = parseInt(document.getElementById('refPitch').value,10);
+  App.cfg.allowAcc = document.getElementById('allowAccidentals').checked;
+}
+
+const KEY_LABELS = {C:'C 大調',G:'G 大調',D:'D 大調',A:'A 大調',E:'E 大調',F:'F 大調',Bb:'B♭ 大調',Eb:'E♭ 大調'};
+
+// Proactive hint for iOS Chrome (and other iOS third-party browsers), shown
+// before the user even taps "開始練習" — this platform needs the mic
+// enabled at the iOS system level (Settings app), not just in-browser,
+// which is easy to miss on first run.
+(function showProactiveHint(){
+  const platform = detectPlatform();
+  if(!window.isSecureContext) return; // secure-context error will show on click instead
+  if(platform.isIOSChrome || platform.isIOSFirefox || platform.isIOSEdge){
+    const statusEl = document.getElementById('micStatus');
+    const appName = platform.isIOSChrome ? 'Chrome' : platform.isIOSFirefox ? 'Firefox' : 'Edge';
+    statusEl.classList.add('hint');
+    statusEl.textContent = `偵測到您在 iOS 上使用 ${appName}：首次使用麥克風前，請確認「設定」App → ${appName} → 麥克風已開啟允許，點擊下方按鈕後再於彈出視窗選「允許」。`;
+  }
+})();
+
+document.getElementById('startBtn').addEventListener('click', async ()=>{
+  readConfig();
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  const ok = await startMic();
+  btn.disabled = false;
+  if(!ok) return;
+
+  document.getElementById('settingsPanel').style.display = 'none';
+  document.getElementById('practiceArea').classList.add('active');
+  document.getElementById('infoKey').textContent = KEY_LABELS[App.cfg.key];
+  document.getElementById('infoRef').textContent = App.cfg.refPitch;
+  App.round = 1;
+  App.listening = true;
+  newLine();
+  App.rafId = requestAnimationFrame(loop);
+});
+
+document.getElementById('stopBtn').addEventListener('click', ()=>{
+  stopMic();
+  document.getElementById('practiceArea').classList.remove('active');
+  document.getElementById('settingsPanel').style.display = '';
+  document.getElementById('micStatus').textContent = '';
+});
+
+})();
+</script>
+</body>
+</html>
